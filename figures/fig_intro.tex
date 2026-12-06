@@ -1,0 +1,109 @@
+% Figure 1 of "Faltings heights of CM elliptic curves and reduced binary quadratic forms".
+% Compile with:  pdflatex fig_intro.tex   (or lualatex)   to obtain fig_intro.pdf.
+% Data (all discriminants with |Delta| <= 200, written by survey.py): output/fig_intro.dat; copy it next to this file before compiling.
+%   columns: absD  h = h_F(E)  low = T_0 - eps_0  up = T_0 + eps_0
+% Drawing order: curves first, then the bound marks of Theorem 1.1, and the height dots LAST,
+% so that the dots lie on top of the horizontal marks. The legend is declared separately
+% (\addlegendimage) so that its order does not depend on the drawing order.
+\documentclass[border=1pt]{standalone}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{heightorange}{HTML}{E69F00}
+\definecolor{upgreen}{HTML}{1B7837}
+\definecolor{lowred}{HTML}{B2182B}
+\definecolor{knownpurple}{HTML}{6A3D9A}
+\newcommand{\hF}{h_{\mathrm{F}}}
+
+% Constants
+% Known explicit linear bounds of Barquero-Sanchez--Ryan [BR], in the decimal form of (1.6):
+%   (1/8) log|D| - 1.092282  <  h_F(E)  <  0.47528 log|D| - 1.2709
+% (for |D| <= 200 the line of slope 1/8 is the higher of the two lower lines of (1.6), and both
+%  bounds hold without GRH in this range).  The lower line is attained at D = -479 and the upper
+%  line at D = -3 and D = -163, up to the rounding of the constants.
+\newcommand{\lowc}{1.092282}
+\newcommand{\upslope}{0.47528}
+\newcommand{\upc}{1.2709}
+\newcommand{\hmin}{-0.7487525}  % Deligne's minimum, attained at j = 0
+
+% Styles
+\pgfplotsset{
+  heightdots/.style={only marks, mark=*, mark size=1.45pt,
+                     mark options={fill=heightorange, draw=heightorange!70!black, line width=0.3pt}},
+  lowmarks/.style={only marks, mark=-, mark options={draw=lowred, line width=0.9pt}},
+  upmarks/.style={only marks, mark=-, mark options={draw=upgreen, line width=0.9pt}},
+}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  scale only axis, width=308.5pt, height=190pt,
+  xmin=0, xmax=205, ymin=-1.85, ymax=1.5,
+  xtick={0,25,...,200}, ytick={-1.5,-1,...,1.5},
+  xlabel={$|\Delta|$}, ylabel={height},
+  grid=major, major grid style={black!12, line width=0.3pt},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis line style={line width=0.5pt},
+  legend style={at={(0.5,-0.17)}, anchor=north, legend columns=2, draw=none,
+                font=\footnotesize, column sep=10pt, row sep=1pt},
+  legend cell align=left,
+  clip=true,
+]
+% ---- legend (declared first, in the order in which it should appear) ----
+\addlegendimage{knownpurple, line width=0.9pt, dash dot, yshift=4.4pt}
+\addlegendentry{\shortstack[l]{known explicit upper bound\\ $0.47528\,\log|\Delta|-1.2709$}}
+\addlegendimage{black, line width=0.9pt, dashed, yshift=4.4pt}
+\addlegendentry{\shortstack[l]{known explicit lower bound\\ $\tfrac18\log|\Delta|-1.092282$}}
+\addlegendimage{heightdots}
+\addlegendentry{$\hF(E)$}
+\addlegendimage{black!55, line width=0.8pt, densely dotted}
+\addlegendentry{Deligne's minimum, $-0.74875\ldots$}
+\addlegendimage{lowmarks, mark size=3.4pt}
+\addlegendentry{lower bound of Theorem 1.1, $N=0$}
+\addlegendimage{upmarks, mark size=3.4pt}
+\addlegendentry{upper bound of Theorem 1.1, $N=0$}
+% ---- curves ----
+\addplot[forget plot, domain=3:205, samples=160, knownpurple, line width=0.9pt, dash dot] {\upslope*ln(x) - \upc};
+\addplot[forget plot, domain=3:205, samples=100, black, line width=0.9pt, dashed] {ln(x)/8 - \lowc};
+\addplot[forget plot, domain=0:205, samples=2, black!55, line width=0.8pt, densely dotted] {\hmin};
+% ---- bounds of Theorem 1.1 with N = 0 (indistinguishable from the heights at this scale) ----
+\addplot[forget plot, lowmarks, mark size=3.4pt] table[x=absD, y=low] {fig_intro.dat};
+\addplot[forget plot, upmarks, mark size=3.4pt] table[x=absD, y=up] {fig_intro.dat};
+% ---- heights: drawn last, on top of the marks ----
+\addplot[forget plot, heightdots] table[x=absD, y=h] {fig_intro.dat};
+% annotations
+\node[font=\scriptsize, anchor=north west, inner sep=1pt] at (axis cs:165,1.11) {$\Delta=-163$};
+% Delta = -3: the height equals Deligne's minimum, and the error of Theorem 1.1 is largest (Theorem 1.2)
+\draw[black!60, line width=0.3pt] (axis cs:4.0,-0.80) -- (axis cs:11.5,-1.08);
+\node[font=\scriptsize, anchor=west, inner sep=1pt] at (axis cs:11.5,-1.10) {$\Delta=-3$};
+% locator box for the inset (contains exactly Delta = -159 and Delta = -167)
+\draw[black!70, line width=0.35pt] (axis cs:156,-0.425) rectangle (axis cs:170,-0.385);
+\coordinate (insetSW) at (axis cs:100,-1.62);
+% connector lines to the upper corners of the inset
+\coordinate (boxSW) at (axis cs:156,-0.425);
+\coordinate (boxSE) at (axis cs:170,-0.425);
+\end{axis}
+% inset: magnification of the locator box (only the y-direction is magnified strongly)
+\begin{axis}[
+  name=inset, at={(insetSW)}, anchor=south west,
+  scale only axis, width=80pt, height=48pt,
+  xmin=155, xmax=171, ymin=-0.4071, ymax=-0.4028,
+  restrict x to domain=155:171, restrict y to domain=-0.4075:-0.4025,
+  xtick={159,167}, xticklabels={$159$,$167$},
+  ytick={-0.406,-0.405,-0.404,-0.403}, yticklabels={$-0.406$,,$-0.404$,},
+  scaled y ticks=false, xtick pos=bottom, ytick pos=left,
+  tick label style={font=\tiny, fill=white, inner sep=1pt},
+  major tick length=2.5pt, tick style={black!70, line width=0.4pt},
+  axis background/.style={fill=white},
+  axis line style={line width=0.4pt, black!70},
+  clip=true,
+]
+\addplot[only marks, mark=-, mark size=4pt, mark options={draw=lowred, line width=1pt}] table[x=absD, y=low] {fig_intro.dat};
+\addplot[only marks, mark=-, mark size=4pt, mark options={draw=upgreen, line width=1pt}] table[x=absD, y=up] {fig_intro.dat};
+\addplot[heightdots, mark size=1.8pt] table[x=absD, y=h] {fig_intro.dat};   % dots last
+\end{axis}
+\draw[black!45, line width=0.3pt] (boxSW) -- (inset.north west) (boxSE) -- (inset.north east);
+\end{tikzpicture}
+\end{document}
